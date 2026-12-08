@@ -1,19 +1,37 @@
-/* Configuración general del negocio. Aquí se cambian número, mínimo, redes y tipos de pedido. */
+/* Configuración general del negocio. Aquí se cambian número, mínimo, redes, tipos de pedido y la conexión de pedidos (Firebase). */
 window.BW={cfg:{
-  nombre:"Bony Wings",version:"6",wa:"525621002417",waVer:"56 2100 2417",
+  nombre:"Bony Wings",version:"7",wa:"525621002417",waVer:"56 2100 2417",
   min:250,max:99,
   /* Precio por cada salsa/condimentador EXTRA (más allá de los incluidos). 0 = no se permiten extras. El menú no indica precio. */
   extra:{salsa:0,condimentador:0},
- esperaMs:180000,inactividadMs:600000,captcha:"BONY",prefijo:"BW",
+  esperaMs:180000,inactividadMs:600000,captcha:"BONY",prefijo:"BW",
   colonias:["Cantera Puente de Piedra","Isidro Fabela","Pueblo Quieto"],
   redes:[
     {id:"ig",nombre:"Instagram",txt:"Instagram @bonywings_bw",url:"https://www.instagram.com/bonywings_bw"},
     {id:"fb",nombre:"Facebook",txt:"Facebook",url:"https://www.facebook.com/share/1Dm81Qt8Zs/"},
     {id:"tt",nombre:"TikTok",txt:"TikTok @bonywings.bw",url:"https://www.tiktok.com/@bonywings.bw"}
   ],
+  /* Dip adicional: [tamaño, precio]. Aplica a todas las salsas menos la tradicional (Maggie, Valentina y Tajín). */
+  dips:[["Chico",5],["Mediano",10],["Grande",15]],
+  /* Tiempo estimado (empieza cuando la cocina confirma el pedido). */
+  eta:{domicilio:"30 a 40 min",punto:"20 a 30 min",tienda:"20 a 30 min"},
   tipos:[
-    {id:"tienda",nombre:"Consumir en tienda",ico:"🏪",nota:"Lo consumes en tienda. Te confirmamos por WhatsApp."},
-    {id:"punto",nombre:"Punto de encuentro",ico:"🤝",lugar:"Punto de encuentro",ph:"Lugar donde nos vemos y referencias",nota:"Acordamos hora y lugar contigo por WhatsApp."},
+    {id:"tienda",nombre:"Consumir en tienda",ico:"🏪",nota:"Lo consumes en tienda. Sigue tu pedido aquí mismo."},
+    {id:"punto",nombre:"Punto de encuentro",ico:"🤝",lugar:"Punto de encuentro",ph:"Lugar donde nos vemos y referencias",nota:"Te entregamos en el punto que nos indiques."},
     {id:"domicilio",nombre:"Envío a domicilio",ico:"🛵",lugar:"Dirección completa",ph:"Calle, número, colonia y referencias",nota:"Pedido mínimo $250 · cobertura 3 km · ingredientes aparte para conservar la calidad."}
-  ]
+  ],
+  /* Seguimiento del pedido. "nueva" = el cliente lo envió y la cocina aún no lo confirma. */
+  estados:[
+    {id:"recibida",ico:"📥",nombre:"Recibida"},
+    {id:"cocinando",ico:"🍳",nombre:"Cocinando"},
+    {id:"enviada",ico:"🛵",nombre:"Enviada",nombreRecoger:"Lista para recoger",icoRecoger:"🛍️"},
+    {id:"entregada",ico:"✅",nombre:"Entregada"}
+  ],
+  /* Conexión de pedidos. Pega aquí la configuración de tu proyecto Firebase (ver SETUP.md).
+     Si apiKey queda vacío la app funciona en MODO PRUEBA: los pedidos solo se guardan en este navegador. */
+  backend:{
+    firebase:{apiKey:"",authDomain:"",projectId:"",appId:""},
+    coleccion:"pedidos",
+    demoPass:"bony2026"
+  }
 }};

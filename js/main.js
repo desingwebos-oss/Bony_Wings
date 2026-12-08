@@ -1,5 +1,5 @@
 /* Arranque de la app. */
-BW.ui.mount();BW.ui.bind();BW.privacy.init();BW.pwa.init();
+BW.ui.mount();BW.ui.bind();BW.track.init();BW.privacy.init();BW.pwa.init();
 const $=id=>document.getElementById(id);
 document.querySelectorAll(".arrows button").forEach(b=>b.addEventListener("click",()=>{
   const r=b.closest(".sec").querySelector(".rail");r.scrollBy({left:b.dataset.dir*(r.querySelector(".card").offsetWidth+14),behavior:"smooth"})}));

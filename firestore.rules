@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Cambia este correo por el de tu usuario admin (el mismo que creaste en Authentication).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['CAMBIA_ESTE_CORREO@gmail.com'];
+    }
+
+    function pedidoValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['folio','status','createdAt','updatedAt','t','tipo','tipoNombre','nombre','tel','pago','paga','total','items','lugar','geo','notas'])
+        && d.keys().hasAll(['folio','status','createdAt','tipo','nombre','tel','pago','total','items'])
+        && d.status == 'nueva'
+        && d.tipo in ['tienda','punto','domicilio']
+        && d.pago in ['efectivo','transferencia']
+        && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 60
+        && d.tel is string && d.tel.size() >= 10 && d.tel.size() <= 15
+        && d.total is number && d.total > 0 && d.total < 20000
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 60
+        && (!('lugar' in d) || (d.lugar is string && d.lugar.size() <= 300))
+        && (!('notas' in d) || (d.notas is string && d.notas.size() <= 500))
+        && d.createdAt is number
+        && d.createdAt > request.time.toMillis() - 600000
+        && d.createdAt < request.time.toMillis() + 600000;
+    }
+
+    match /pedidos/{id} {
+      // El cliente solo puede leer SU pedido (el id es largo e impredecible) y crear pedidos nuevos.
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if pedidoValido();
+      // Solo el admin cambia estados o borra.
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "name": "Bony Wings",
   "short_name": "Bony Wings",
-  "description": "Alitas, boneless, tenders, tacos y más a domicilio. Pide por WhatsApp.",
+  "description": "Alitas, boneless, tenders, tacos y más a domicilio. Pide y sigue tu pedido en la app.",
   "lang": "es-MX",
   "start_url": "./",
   "scope": "./",

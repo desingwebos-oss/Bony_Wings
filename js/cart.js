@@ -1,4 +1,4 @@
-/* Carrito en memoria (nunca se guarda en el navegador) y armado del mensaje de WhatsApp. */
+/* Carrito en memoria (nunca se guarda en el navegador) y armado del pedido que se envía a la cocina. */
 (()=>{
 const C=BW.cfg,items=new Map();let folio=null;
 const rnd=()=>`${C.prefijo}-${Math.floor(1000+Math.random()*9000)}`;
@@ -14,11 +14,16 @@ BW.cart={
   change(k,d){const c=items.get(k);if(!c)return;const q=Math.min(C.max,c.q+d);q>0?items.set(k,{...c,q}):items.delete(k)},
   removeOne(b){const e=[...items.entries()].find(([,v])=>v.base===b);if(e)BW.cart.change(e[0],-1)},
   clear(){items.clear()},
-  mensaje(d){
-    const t=C.tipos.find(x=>x.id===d.tipo);
-    const lista=vals().map(v=>`• ${v.q} x ${v.n} — $${v.q*v.precio}`+(v.sel?"\n"+v.sel.split(" · ").map(s=>"   ↳ "+s).join("\n"):"")).join("\n");
-    const lugar=d.tipo==="domicilio"?`\n📍 Dirección: ${d.lugar}`:d.tipo==="punto"?`\n📍 Punto de encuentro: ${d.lugar}`:"";
-    return `🍗 *BONY WINGS* 🍗\nFolio: *${BW.cart.folio}*\n\nHola, quiero hacer un pedido:\n\n${lista}\n\n💰 *Total: $${total()}*\n\n🧾 Tipo: *${t.nombre}*\n👤 Nombre: ${d.nombre}\n📱 WhatsApp: ${d.tel}${lugar}${d.tipo==="domicilio"?"\n📦 Ingredientes aparte (envío a domicilio)":""}${d.notas?`\n📝 Notas: ${d.notas}`:""}\n\n✅ Confirmo pedido real.`;
+  /* Pedido que recibe la cocina (portal de admin). Sin valores undefined: Firestore no los acepta. */
+  pedido(d){
+    const t=C.tipos.find(x=>x.id===d.tipo),now=Date.now();
+    const o={folio:BW.cart.folio,status:"nueva",createdAt:now,updatedAt:now,t:{nueva:now},tipo:d.tipo,tipoNombre:t.nombre,nombre:d.nombre,tel:d.tel,pago:d.pago,total:total(),
+      items:vals().map(v=>({n:v.n,q:v.q,precio:v.precio,sel:v.sel||"",base:v.base}))};
+    if(d.lugar)o.lugar=d.lugar;
+    if(d.geo)o.geo=d.geo;
+    if(d.notas)o.notas=d.notas;
+    if(d.pago==="efectivo"&&d.paga)o.paga=d.paga;
+    return o;
   }
 };
 })();
