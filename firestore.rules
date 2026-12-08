@@ -21,9 +21,7 @@ service cloud.firestore {
         && d.items is list && d.items.size() > 0 && d.items.size() <= 60
         && (!('lugar' in d) || (d.lugar is string && d.lugar.size() <= 300))
         && (!('notas' in d) || (d.notas is string && d.notas.size() <= 500))
-        && d.createdAt is number
-        && d.createdAt > request.time.toMillis() - 600000
-        && d.createdAt < request.time.toMillis() + 600000;
+        && d.createdAt is number;
     }
 
     match /pedidos/{id} {

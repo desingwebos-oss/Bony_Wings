@@ -58,12 +58,56 @@ function render(){
   const by={};COLS.forEach(c=>by[c.id]=[]);orders.forEach(o=>(by[colOf(o)]||by.hist).push(o));
   by.hist=by.hist.slice(0,40);
   const hoy=orders.filter(o=>U.mismoDia(o.createdAt)&&o.status!=="cancelada");
-  $("stats").innerHTML=`<span>📅 Hoy: <b>${hoy.length}</b> pedidos</span><span>💵 Ventas: <b>${U.money(hoy.reduce((a,o)=>a+o.total,0))}</b></span><span>🔥 Activos: <b>${orders.filter(o=>!["entregada","cancelada"].includes(o.status)).length}</b></span>`;
+  $("stats").innerHTML=`<span>📅 Hoy: <b>${hoy.length}</b> pedidos</span><span>💵 Ventas: <b>${U.money(hoy.reduce((a,o)=>a+o.total,0))}</b></span><span>🔥 Activos: <b>${orders.filter(o=>!["entregada","cancelada"].includes(o.status)).length}</b></span><button id="corteBtn" class="hb corte" type="button">📊 Corte del día</button>`;
   $("tabs").innerHTML=COLS.map(c=>`<button type="button" class="tab ${tab===c.id?"on":""} ${c.id==="nueva"&&by.nueva.length?"hot":""}" data-tab="${c.id}">${c.t}<em>${c.id==="hist"?"":by[c.id].length}</em></button>`).join("");
   $("board").innerHTML=COLS.map(c=>`<section class="col ${tab===c.id?"show":""}" data-col="${c.id}"><h2>${c.t} <em>${c.id==="hist"?"":by[c.id].length}</em></h2>${by[c.id].map(card).join("")||`<p class="vacio">${c.vacio}</p>`}</section>`).join("");
   $("net").className="net "+(online?"ok":"bad");$("net").textContent=online?(S.mode==="demo"?"MODO PRUEBA":"● En línea"):"● Sin conexión";
   $("muteBtn").textContent=sound?(muted&&orders.some(o=>o.status==="nueva")?"🔕 Silenciado":"🔔 Sonido"):"🔇 Sin sonido";
 }
+
+
+/* ---------- corte del día ---------- */
+const hoyISO=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+let corteTxt="";
+function corte(){
+  const f=$("cfecha").value||hoyISO(),[y,m,d]=f.split("-").map(Number),ini=new Date(y,m-1,d).getTime(),fin=ini+86400000;
+  const dia=orders.filter(o=>o.createdAt>=ini&&o.createdAt<fin);
+  const ent=dia.filter(o=>o.status==="entregada"),can=dia.filter(o=>o.status==="cancelada"),pro=dia.filter(o=>!["entregada","cancelada"].includes(o.status));
+  const sum=a=>a.reduce((s,o)=>s+o.total,0),M=U.money;
+  const efe=ent.filter(o=>o.pago==="efectivo"),tra=ent.filter(o=>o.pago==="transferencia");
+  const tipos=C.tipos.map(t=>({n:t.nombre,a:ent.filter(o=>o.tipo===t.id)})).filter(t=>t.a.length);
+  const prod={};ent.forEach(o=>o.items.forEach(it=>{const k=it.n,r=prod[k]||(prod[k]={q:0,t:0});r.q+=it.q;r.t+=it.q*it.precio}));
+  const top=Object.entries(prod).sort((a,b)=>b[1].t-a[1].t);
+  const fecha=new Date(y,m-1,d).toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const prom=ent.length?sum(ent)/ent.length:0;
+  const incompleto=orders.length>=200&&orders.length&&orders[orders.length-1].createdAt>ini;
+  corteTxt=[`CORTE DEL DÍA · Bony Wings`,fecha,"",
+    `VENDIDO (entregado): ${M(sum(ent))} en ${ent.length} pedidos`,`Ticket promedio: ${M(prom)}`,"",
+    `💵 Efectivo: ${M(sum(efe))} (${efe.length})  ← lo que debe haber en caja`,`🏦 Transferencia: ${M(sum(tra))} (${tra.length})`,"",
+    ...tipos.map(t=>`${t.n}: ${M(sum(t.a))} (${t.a.length})`),"",
+    `En proceso (sin entregar): ${M(sum(pro))} (${pro.length})`,`Cancelados: ${M(sum(can))} (${can.length})`,"",
+    "PRODUCTOS VENDIDOS",...top.map(([n,r])=>`${r.q} × ${n} — ${M(r.t)}`)].join("\n");
+  $("cbody").innerHTML=`<p class="cfecha">${esc(fecha)}</p>
+  <div class="cbig"><span>Vendido (entregado)</span><b>${M(sum(ent))}</b><small>${ent.length} pedidos · ticket promedio ${M(prom)}</small></div>
+  <div class="cgrid"><div><span>💵 Efectivo en caja</span><b>${M(sum(efe))}</b><small>${efe.length} pedidos</small></div><div><span>🏦 Transferencias</span><b>${M(sum(tra))}</b><small>${tra.length} pedidos</small></div></div>
+  ${tipos.length?`<h5>Por tipo de pedido</h5>${tipos.map(t=>`<div class="crow"><span>${esc(t.n)}</span><b>${M(sum(t.a))} · ${t.a.length}</b></div>`).join("")}`:""}
+  <h5>Pendiente y cancelado</h5>
+  <div class="crow"><span>⏳ En proceso (aún sin entregar)</span><b>${M(sum(pro))} · ${pro.length}</b></div>
+  <div class="crow"><span>⛔ Cancelados</span><b>${M(sum(can))} · ${can.length}</b></div>
+  <h5>Productos vendidos</h5>${top.length?top.map(([n,r])=>`<div class="crow"><span>${r.q} × ${esc(n)}</span><b>${M(r.t)}</b></div>`).join(""):'<p class="vacio">Aún no hay pedidos entregados este día.</p>'}
+  ${incompleto?'<p class="nt">Solo se cargan los últimos 200 pedidos; este día podría estar incompleto.</p>':""}
+  <p class="cnota">El corte cuenta como vendido solo lo marcado como <b>Entregada</b>. Marca como entregados los pedidos terminados antes de cerrar.</p>`;
+}
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.closest("#corteBtn")){$("cfecha").value=hoyISO();$("cfecha").max=hoyISO();corte();$("corte").showModal();return}
+  if(t.closest("#ccopy")){try{await navigator.clipboard.writeText(corteTxt);toast("Resumen copiado. Pégalo donde quieras (WhatsApp, notas…)")}catch(_){toast("No se pudo copiar. Usa Imprimir.")}return}
+  if(t.closest("#cprint")){window.print();return}
+  if(t.closest("[data-close]")){t.closest("dialog").close();return}
+  if(t.tagName==="DIALOG")t.close();
+});
+document.addEventListener("change",e=>{if(e.target.id==="cfecha")corte()});
+/* Mantiene el corte al día mientras llegan pedidos. */
 
 /* ---------- datos ---------- */
 function start(){
@@ -74,7 +118,7 @@ function start(){
     known=new Set(list.map(o=>o.id));orders=list;
     const nuevas=orders.some(o=>o.status==="nueva");
     if(!nuevas)muted=false;
-    render();alarma();
+    render();alarma();if($("corte")&&$("corte").open)corte();
   },e=>{console.error(e);online=false;render();
     if(e&&e.code==="permission-denied")toast("Sin permiso: revisa que las reglas de Firestore incluyan tu correo de admin (SETUP.md).")});
 }
@@ -99,7 +143,10 @@ function loginView(msg=""){
 function mainView(){
   $("app").innerHTML=`<header class="ahead"><img src="img/brand/logo.png" alt="" width="40" height="40"><div><b>Bony Wings</b><small>Portal de pedidos · ${esc(user.email||"")}</small></div><span id="net" class="net ok"></span>
   <button id="muteBtn" class="hb" type="button"></button><button id="insBtn" class="hb" type="button" hidden>📲 Instalar</button><button id="outBtn" class="hb" type="button">Salir</button></header>
-  <div id="stats" class="stats"></div><nav id="tabs" class="tabs"></nav><main id="board" class="board"></main><div id="toast" class="toast" hidden></div>`;
+  <div id="stats" class="stats"></div><nav id="tabs" class="tabs"></nav><main id="board" class="board"></main><div id="toast" class="toast" hidden></div>
+  <dialog id="corte"><div class="sheet"><div class="sheet-h"><h3>📊 Corte del día</h3><button class="x" type="button" data-close>✕</button></div>
+  <label class="cdate">Fecha <input id="cfecha" type="date"></label><div id="cbody"></div>
+  <div class="cact"><button id="ccopy" class="b-sec" type="button">📋 Copiar resumen</button><button id="cprint" class="b-sec" type="button">🖨️ Imprimir</button></div></div></dialog>`;
   if(deferred)$("insBtn").hidden=false;
   render();start();
 }

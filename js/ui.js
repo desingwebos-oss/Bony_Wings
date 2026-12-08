@@ -154,7 +154,7 @@ async function enviar(){
     reset(true);BW.track.open(r.id);
   }catch(e){
     console.error(e);
-    alert("No pudimos enviar tu pedido. Revisa tu internet e inténtalo de nuevo. Tu carrito sigue intacto.");
+    alert("No pudimos enviar tu pedido. Revisa tu internet e inténtalo de nuevo. Tu carrito sigue intacto."+(e&&(e.code||e.message)?`\n\nDetalle técnico: ${e.code||e.message}`:""));
   }finally{b.disabled=false;b.textContent="Enviar pedido"}
 }
 
