@@ -30,7 +30,7 @@ window.BW={cfg:{
   /* Conexión de pedidos. Pega aquí la configuración de tu proyecto Firebase (ver SETUP.md).
      Si apiKey queda vacío la app funciona en MODO PRUEBA: los pedidos solo se guardan en este navegador. */
   backend:{
-    firebase:{apiKey:"",authDomain:"",projectId:"",appId:""},
+    firebase:{apiKey:"AIzaSyCQItRxrgLlVhgwT8DstzuHDp2Mn1zDJpc",authDomain:"bonywings-56d9c.firebaseapp.com",projectId:"bonywings-56d9c",appId:"1:727744159907:web:3be3b883ca86b65bac9f16"},
     coleccion:"pedidos",
     demoPass:"bony2026"
   }
