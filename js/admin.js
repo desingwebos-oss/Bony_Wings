@@ -36,7 +36,7 @@ function avisar(o){
 /* ---------- render ---------- */
 function card(o){
   const E=U.estado(o.status,o),i=U.idx(o.status),fin=o.status==="entregada"||o.status==="cancelada";
-  const mp=U.mapsUrl(o),tel=esc(o.tel||""),wa=U.waUrl(`Hola ${o.nombre}, te escribimos de Bony Wings por tu pedido ${o.folio}.`);
+  const mp=U.mapsUrl(o),tel=esc(o.tel||""),wa=`https://wa.me/52${String(o.tel||"").replace(/\D/g,"").slice(-10)}?text=${encodeURIComponent(`Hola ${o.nombre}, te escribimos de Bony Wings por tu pedido ${o.folio}.`)}`;
   const steps=C.estados.map((e,k)=>{const X=U.estado(e.id,o);return`<button type="button" class="st ${i>=k+1?"on":""}" data-act="set" data-id="${o.id}" data-s="${e.id}" title="Marcar: ${X.nombre}"><span>${X.ico}</span><small>${X.nombre}</small></button>`}).join("");
   const act=fin?(o.status==="cancelada"?`<button class="b-main" data-act="set" data-id="${o.id}" data-s="nueva">↩ Reabrir</button>`:`<button class="b-sec" data-act="set" data-id="${o.id}" data-s="enviada">↩ Regresar a enviada</button>`)
     :`<button class="b-main" data-act="next" data-id="${o.id}">${typeof BTN[o.status]==="function"?BTN[o.status](o):BTN[o.status]}</button>`;

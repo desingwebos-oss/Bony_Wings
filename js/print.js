@@ -21,11 +21,15 @@ function ticket(o,est){
 const estaciones=o=>["caja",...["alitas","tacos","postres"].filter(e=>o.items.some(i=>(i.categoria||"alitas")===e))];
 const enviar=(o,e)=>cap.Plugins.BtPrinter.print({mac:C.impresoras[e]||C.impresoras.caja,data:btoa(ticket(o,e))});
 let cola=Promise.resolve(),ultimos=[];
+function aviso(txt){const t=document.getElementById("toast");if(!t)return;t.textContent=txt;t.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(()=>t.hidden=true,8000)}
+const destino=e=>e.toUpperCase()+" → impresora "+(C.impresoras[e]?e.toUpperCase():"CAJA");
 function encolar(o,forzar){
   cola=cola.then(async()=>{
     BW.pwa&&(BW.pwa.imprimiendo=true);
-    try{for(const e of estaciones(o)){const k=o.id+":"+e;if(!forzar&&leer()[k])continue;await enviar(o,e);marcar(k)}}
-    catch(x){console.error("Impresión",o.folio,x);const t=document.getElementById("toast");if(t){t.textContent=`No se imprimió ${o.folio}. Revisa la impresora.`;t.hidden=false}}
+    const hechos=[];
+    try{for(const e of estaciones(o)){const k=o.id+":"+e;if(!forzar&&leer()[k])continue;await enviar(o,e);marcar(k);hechos.push(destino(e))}
+      if(forzar)aviso(`Pedido ${o.folio} enviado a imprimir: ${hechos.join(", ")}`)}
+    catch(x){console.error("Impresión",o.folio,x);aviso(`No se imprimió todo el pedido ${o.folio}.${hechos.length?" Sí salió: "+hechos.join(", ")+".":""} Revisa la impresora.`)}
     finally{BW.pwa&&(BW.pwa.imprimiendo=false)}
   });
   return cola;
