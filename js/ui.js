@@ -41,6 +41,7 @@ function setTipo(id){
   $("tipoNota").textContent=t?t.nota:"Elige cómo quieres recibir tu pedido";
   const f=$("fLugar");f.hidden=!(t&&t.lugar);
   if(t&&t.lugar){$("lugarLbl").textContent=t.lugar;$("cliLugar").placeholder=t.ph}
+  if(id!=="tienda"&&!geo)pedirGeo();else pintarGeo();
   sync();
 }
 function setPago(p){
@@ -49,14 +50,21 @@ function setPago(p){
   $("fPaga").hidden=p!=="efectivo";
   $("pagoNota").textContent=p==="transferencia"?"Te enviamos los datos de transferencia por WhatsApp. Tu pedido se confirma al recibir tu comprobante.":p==="efectivo"?"Pagas al recibir tu pedido.":"Elige cómo vas a pagar";
 }
-function pedirGeo(){
-  const h=$("geoHint");
-  if(!navigator.geolocation){h.textContent="Tu dispositivo no permite compartir ubicación. Escribe tu dirección completa.";return}
-  h.textContent="Buscando tu ubicación…";
-  navigator.geolocation.getCurrentPosition(p=>{
-    geo={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};
-    h.textContent="✔ Ubicación agregada. Se la mostramos al repartidor.";$("geoBtn").classList.add("on");
-  },()=>{h.textContent="No pudimos obtener tu ubicación. Escribe tu dirección completa."},{enableHighAccuracy:true,timeout:12000});
+function pintarGeo(){
+  const h=$("geoHint"),btn=$("geoBtn");
+  btn.classList.toggle("on",!!geo);
+  h.textContent=geo?BW.location.mensaje(geo):tipo!=="tienda"?"Comparte tu ubicación para saber si estás dentro de nuestra zona de entrega (3 km)":"";
+  h.style.color=geo&&tipo!=="tienda"&&!BW.location.estaDentroDeZona(geo)?"#ff5c5c":"";
+  btn.textContent=geo?"📍 Actualizar mi ubicación":"📍 Compartir mi ubicación";
+}
+async function pedirGeo(){
+  pintarGeo();
+  try{geo=await BW.location.pedirUbicacion();pintarGeo()}
+  catch(_){
+    geo=null;pintarGeo();
+    $("geoHint").textContent="Necesitas compartir tu ubicación para domicilio o punto de encuentro. Revisa el permiso del navegador o elige Recoger en local.";
+    $("geoBtn").textContent="📍 Intentar de nuevo";
+  }
 }
 
 /* Borra todo dato del cliente (formulario, tipo y, si full, también el carrito). El seguimiento del pedido ya enviado no se toca. */
@@ -141,6 +149,8 @@ async function enviar(){
   if(!d.tipo)return alert("Elige cómo quieres tu pedido");
   if(!d.nombre||d.tel.length<10)return alert("Escribe tu nombre y tu teléfono de 10 dígitos");
   if(d.tipo!=="tienda"&&!d.lugar)return alert(d.tipo==="domicilio"?"Escribe tu dirección completa":"Escribe el punto de encuentro");
+  if(d.tipo!=="tienda"&&!BW.location.estaDentroDeZona(geo))return alert(geo?BW.location.mensaje(geo):"Necesitas compartir tu ubicación para domicilio o punto de encuentro");
+  d.geo=geo;
   if(!d.pago)return alert("Elige cómo vas a pagar");
   if(d.pago==="efectivo"&&d.paga&&d.paga<cart.total())return alert(`Con cuánto pagas debe ser igual o mayor al total ($${cart.total()}), o déjalo vacío si pagas exacto`);
   if($("captcha").value.trim().toUpperCase()!==C.captcha)return alert(`Escribe ${C.captcha}`);

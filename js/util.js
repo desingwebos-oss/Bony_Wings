@@ -27,7 +27,7 @@ function pagoTxt(o){
   if(!o.paga)return"Efectivo · paga exacto";
   const c=o.paga-o.total;return c>0?`Efectivo · paga con ${money(o.paga)} · cambio ${money(c)}`:"Efectivo · paga exacto";
 }
-const mapsUrl=o=>o.geo?`https://www.google.com/maps?q=${o.geo.lat},${o.geo.lng}`:(o.tipo==="domicilio"&&o.lugar?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.lugar)}`:"");
+const mapsUrl=o=>o.geo?`https://www.google.com/maps/search/?api=1&query=${o.geo.lat},${o.geo.lng}`:(o.tipo==="domicilio"&&o.lugar?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.lugar)}`:"");
 const waUrl=t=>`https://wa.me/${C.wa}?text=${encodeURIComponent(t)}`;
 BW.u={ORDEN,esc,money,recoger,estado,idx,ago,hora,mismoDia,pagoTxt,mapsUrl,waUrl};
 })();

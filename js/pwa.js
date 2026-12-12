@@ -2,8 +2,9 @@
 (()=>{
 let dip=null,pend=false,refreshing=false;
 BW.pwa={
+  imprimiendo:false,
   /* Recarga para aplicar una versión nueva, solo si no hay un pedido a medias. */
-  aplicar(){if(!pend||refreshing||(BW.cart&&BW.cart.count()))return;refreshing=true;location.reload()},
+  aplicar(){if(!pend||refreshing||BW.pwa.imprimiendo||(BW.cart&&BW.cart.count()))return;refreshing=true;location.reload()},
   init(){
     if("serviceWorker" in navigator){
       const had=!!navigator.serviceWorker.controller;

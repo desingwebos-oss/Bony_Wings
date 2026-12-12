@@ -2,6 +2,9 @@
 window.BW={cfg:{
   nombre:"Bony Wings",version:"7",wa:"525621002417",waVer:"56 2100 2417",
   min:250,max:99,
+  LOCAL_LAT:19.299638,LOCAL_LNG:-99.165281,RADIO_ENTREGA_KM:3,
+  /* MAC vacía = imprime en caja */
+  impresoras:{caja:"66:32:38:23:B0:27",alitas:"",tacos:"",postres:""},
   /* Precio por cada salsa/condimentador EXTRA (más allá de los incluidos). 0 = no se permiten extras. El menú no indica precio. */
   extra:{salsa:0,condimentador:0},
   esperaMs:180000,inactividadMs:600000,captcha:"BONY",prefijo:"BW",
@@ -16,7 +19,7 @@ window.BW={cfg:{
   /* Tiempo estimado (empieza cuando la cocina confirma el pedido). */
   eta:{domicilio:"30 a 40 min",punto:"20 a 30 min",tienda:"20 a 30 min"},
   tipos:[
-    {id:"tienda",nombre:"Consumir en tienda",ico:"🏪",nota:"Lo consumes en tienda. Sigue tu pedido aquí mismo."},
+    {id:"tienda",nombre:"Recoger en local",ico:"🏪",nota:"Pasas por tu pedido al local."},
     {id:"punto",nombre:"Punto de encuentro",ico:"🤝",lugar:"Punto de encuentro",ph:"Lugar donde nos vemos y referencias",nota:"Te entregamos en el punto que nos indiques."},
     {id:"domicilio",nombre:"Envío a domicilio",ico:"🛵",lugar:"Dirección completa",ph:"Calle, número, colonia y referencias",nota:"Pedido mínimo $250 · cobertura 3 km · ingredientes aparte para conservar la calidad."}
   ],

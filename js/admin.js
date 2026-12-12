@@ -46,12 +46,13 @@ function card(o){
  <p class="tp">${o.tipo==="domicilio"?"🛵":o.tipo==="punto"?"🤝":"🏪"} ${esc(o.tipoNombre)}${o.tipo==="domicilio"?" · 📦 ingredientes aparte":""}</p>
  ${o.lugar?`<p class="addr">📍 ${esc(o.lugar)}${mp?` · <a href="${mp}" target="_blank" rel="noopener">Abrir en Maps</a>`:""}</p>`:""}
  <ul class="its">${o.items.map(it=>`<li><b>${it.q} × ${esc(it.n)}</b><span>${U.money(it.q*it.precio)}</span>${it.sel?`<small>${esc(it.sel).split(" · ").join("<br>")}</small>`:""}</li>`).join("")}</ul>
+ ${o.tipo!=="tienda"?(o.geo&&o.geo.dist<=C.RADIO_ENTREGA_KM?`<p class="addr">📏 ${o.geo.dist} km</p>`:`<p class="nt" style="color:#ff5c5c">⚠️ ERROR: entrega ${o.geo&&o.geo.dist!=null?`fuera de zona (${+o.geo.dist} km)`:"sin distancia"}</p>`):""}
  ${o.notas?`<p class="nt">📝 ${esc(o.notas)}</p>`:""}
  <p class="pg">💰 ${esc(U.pagoTxt(o))}</p>
  ${o.motivo?`<p class="nt">⛔ Motivo: ${esc(o.motivo)}</p>`:""}
  <div class="cont"><a href="tel:${tel}">📞 ${tel}</a><a href="${wa}" target="_blank" rel="noopener">💬 WhatsApp</a></div>
  ${o.status==="cancelada"?"":`<div class="steps">${steps}</div>`}
- <div class="acts">${act}${fin?"":`<button class="b-del" data-act="cancel" data-id="${o.id}">Cancelar</button>`}</div>
+ <div class="acts">${act}${BW.print&&BW.print.activo?`<button class="b-sec" data-act="reprint" data-id="${o.id}">🖨️ Reimprimir</button>`:""}${fin?"":`<button class="b-del" data-act="cancel" data-id="${o.id}">Cancelar</button>`}</div>
 </article>`;
 }
 function render(){
@@ -115,7 +116,7 @@ function start(){
   off=S.watchAll(list=>{
     online=true;
     if(known){list.filter(o=>!known.has(o.id)&&o.status==="nueva").forEach(avisar)}
-    known=new Set(list.map(o=>o.id));orders=list;
+    known=new Set(list.map(o=>o.id));orders=list;BW.print&&BW.print.procesar(list);
     const nuevas=orders.some(o=>o.status==="nueva");
     if(!nuevas)muted=false;
     render();alarma();if($("corte")&&$("corte").open)corte();
@@ -158,6 +159,7 @@ document.addEventListener("click",async e=>{
   if(b=t.closest("[data-act]")){
     const id=b.dataset.id,o=orders.find(x=>x.id===id);if(!o)return;
     const a=b.dataset.act;
+    if(a==="reprint")return BW.print.reimprimir(o);
     if(a==="next"){tab=colOf({status:NEXT[o.status]});return setS(id,NEXT[o.status])}
     if(a==="set"){tab=colOf({status:b.dataset.s});return setS(id,b.dataset.s)}
     if(a==="cancel"){

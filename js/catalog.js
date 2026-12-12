@@ -92,5 +92,13 @@ const cats=[
  {id:"postres",nombre:"Postres y bebidas",nota:"El final perfecto para tu antojo",promos:[["postres.jpg","Postres y bebidas"]]},
  {id:"combos",nombre:"Combos BW",nota:"Todo tu antojo en una sola orden",promos:[["combos.jpg","Combos BW"]]}
 ];
-BW.catalog={variantes,cats,meta,heat:HEAT,salsas:SAL,tradicional:{nombre:"Tradicional (Maggie, Valentina y Tajín)",nivel:2}};
+/* Ruteo por estación. Lo no listado va a alitas y queda en sinCategoria. */
+const sinCategoria=[];
+Object.entries(variantes).forEach(([k,l])=>{
+  const c=k.startsWith("Tacos")?"tacos":k==="Postres y bebidas"?"postres":["Alitas","Boneless","Nuggets","Tenders","Dedos de queso","Aros de cebolla","Salchipulpos","Papas a la francesa","Botanas BW","Combos BW"].includes(k)?"alitas":null;
+  if(!c)sinCategoria.push(k);
+  l.forEach(v=>v.categoria=v.id.startsWith("bb")?"caja":c||"alitas");
+});
+if(sinCategoria.length)console.warn("Productos sin categoría:",sinCategoria);
+BW.catalog={sinCategoria,variantes,cats,meta,heat:HEAT,salsas:SAL,tradicional:{nombre:"Tradicional (Maggie, Valentina y Tajín)",nivel:2}};
 })();
