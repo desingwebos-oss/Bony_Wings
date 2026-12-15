@@ -18,7 +18,7 @@ const pedirUbicacion=()=>new Promise((ok,no)=>{
 function mensaje(geo){
   const km=geo.dist.toFixed(2);
   return estaDentroDeZona(geo)?`Estás dentro de zona - Distancia: ${km} km`
-    :`Estás fuera de nuestra zona de entrega (estás a ${km} km, entregamos hasta ${C.RADIO_ENTREGA_KM} km). Puedes elegir Recoger en local.`;
+    :`Estás fuera de nuestra zona de entrega (estás a ${km} km, entregamos hasta ${C.RADIO_ENTREGA_KM} km). Puedes elegir Recoger en tienda.`;
 }
 BW.location={calcularDistanciaKm,estaDentroDeZona,pedirUbicacion,mensaje};
 })();

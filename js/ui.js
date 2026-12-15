@@ -48,7 +48,7 @@ function setPago(p){
   pago=p;
   document.querySelectorAll(".pago").forEach(b=>b.classList.toggle("on",b.dataset.pago===p));
   $("fPaga").hidden=p!=="efectivo";
-  $("pagoNota").textContent=p==="transferencia"?"Te enviamos los datos de transferencia por WhatsApp. Tu pedido se confirma al recibir tu comprobante.":p==="efectivo"?"Pagas al recibir tu pedido.":"Elige cómo vas a pagar";
+  $("pagoNota").textContent=p==="transferencia"?"Te enviamos los datos de transferencia por WhatsApp. Tu pedido se confirma al recibir tu comprobante.":p==="tarjeta"?"Pagas con tarjeta al recibir tu pedido.":p==="efectivo"?"Pagas al recibir tu pedido.":"Elige cómo vas a pagar";
 }
 function pintarGeo(){
   const h=$("geoHint"),btn=$("geoBtn");
@@ -62,7 +62,7 @@ async function pedirGeo(){
   try{geo=await BW.location.pedirUbicacion();pintarGeo()}
   catch(_){
     geo=null;pintarGeo();
-    $("geoHint").textContent="Necesitas compartir tu ubicación para domicilio o punto de encuentro. Revisa el permiso del navegador o elige Recoger en local.";
+    $("geoHint").textContent="Necesitas compartir tu ubicación para domicilio o punto de encuentro. Revisa el permiso del navegador o elige Recoger en tienda.";
     $("geoBtn").textContent="📍 Intentar de nuevo";
   }
 }

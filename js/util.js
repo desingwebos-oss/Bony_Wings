@@ -24,6 +24,8 @@ const mismoDia=(a,b=Date.now())=>new Date(a).toDateString()===new Date(b).toDate
 function pagoTxt(o){
   if(!o.pago)return"";
   if(o.pago==="transferencia")return"Transferencia (comprobante por WhatsApp)";
+  if(o.pago==="tarjeta")return"Tarjeta · paga con tarjeta al recibir";
+  if(o.pago!=="efectivo")return o.pago;
   if(!o.paga)return"Efectivo · paga exacto";
   const c=o.paga-o.total;return c>0?`Efectivo · paga con ${money(o.paga)} · cambio ${money(c)}`:"Efectivo · paga exacto";
 }

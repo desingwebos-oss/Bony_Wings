@@ -32,7 +32,7 @@ window.BW={cfg:{
   /* Tiempo estimado (empieza cuando la cocina confirma el pedido). */
   eta:{domicilio:"30 a 40 min",punto:"20 a 30 min",tienda:"20 a 30 min"},
   tipos:[
-    {id:"tienda",nombre:"Recoger en local",ico:"🏪",nota:"Pasas por tu pedido al local."},
+    {id:"tienda",nombre:"Recoger en tienda",ico:"🏪",nota:"Pasas por tu pedido a la tienda."},
     {id:"punto",nombre:"Punto de encuentro",ico:"🤝",lugar:"Punto de encuentro",ph:"Lugar donde nos vemos y referencias",nota:"Te entregamos en el punto que nos indiques."},
     {id:"domicilio",nombre:"Envío a domicilio",ico:"🛵",lugar:"Dirección completa",ph:"Calle, número, colonia y referencias",nota:"Pedido mínimo $250 · cobertura 3 km · ingredientes aparte para conservar la calidad."}
   ],

@@ -147,7 +147,7 @@ function corte(){
   const dia=orders.filter(o=>o.createdAt>=ini&&o.createdAt<fin);
   const ent=dia.filter(o=>o.status==="entregada"),can=dia.filter(o=>o.status==="cancelada"),pro=dia.filter(o=>!["entregada","cancelada"].includes(o.status));
   const sum=a=>a.reduce((s,o)=>s+o.total,0),M=U.money;
-  const efe=ent.filter(o=>o.pago==="efectivo"),tra=ent.filter(o=>o.pago==="transferencia");
+  const efe=ent.filter(o=>o.pago==="efectivo"),tra=ent.filter(o=>o.pago==="transferencia"),tar=ent.filter(o=>o.pago==="tarjeta");
   const tipos=C.tipos.map(t=>({n:t.nombre,a:ent.filter(o=>o.tipo===t.id)})).filter(t=>t.a.length);
   const catMap={};(C.categorias||[]).forEach(c=>catMap[c.id]={...c,q:0,t:0});
   const prod={};
@@ -164,14 +164,14 @@ function corte(){
   const incompleto=orders.length>=200&&orders.length&&orders[orders.length-1].createdAt>ini;
   corteTxt=[`CORTE DEL DÍA · Bony Wings`,fecha,"",
     `VENDIDO (entregado): ${M(sum(ent))} en ${ent.length} pedidos`,`Ticket promedio: ${M(prom)}`,"",
-    `💵 Efectivo: ${M(sum(efe))} (${efe.length})  ← lo que debe haber en caja`,`🏦 Transferencia: ${M(sum(tra))} (${tra.length})`,"",
+    `💵 Efectivo: ${M(sum(efe))} (${efe.length})  ← lo que debe haber en caja`,`🏦 Transferencia: ${M(sum(tra))} (${tra.length})`,`💳 Tarjeta: ${M(sum(tar))} (${tar.length})`,"",
     "VENTAS POR CATEGORÍA",...cats.map(c=>`${c.ico} ${c.nombre}: ${M(c.t)} (${c.q} pzas)`),"",
     ...tipos.map(t=>`${t.n}: ${M(sum(t.a))} (${t.a.length})`),"",
     `En proceso (sin entregar): ${M(sum(pro))} (${pro.length})`,`Cancelados: ${M(sum(can))} (${can.length})`,"",
     "PRODUCTOS VENDIDOS",...top.map(([n,r])=>`${r.q} × ${n} — ${M(r.t)}`)].join("\n");
   $("cbody").innerHTML=`<p class="cfecha">${esc(fecha)}</p>
   <div class="cbig"><span>Vendido (entregado)</span><b>${M(sum(ent))}</b><small>${ent.length} pedidos · ticket promedio ${M(prom)}</small></div>
-  <div class="cgrid"><div><span>💵 Efectivo en caja</span><b>${M(sum(efe))}</b><small>${efe.length} pedidos</small></div><div><span>🏦 Transferencias</span><b>${M(sum(tra))}</b><small>${tra.length} pedidos</small></div></div>
+  <div class="cgrid"><div><span>💵 Efectivo en caja</span><b>${M(sum(efe))}</b><small>${efe.length} pedidos</small></div><div><span>🏦 Transferencias</span><b>${M(sum(tra))}</b><small>${tra.length} pedidos</small></div><div><span>💳 Tarjeta</span><b>${M(sum(tar))}</b><small>${tar.length} pedidos</small></div></div>
   <h5>Ventas por categoría</h5>
   ${cats.map(c=>`<div class="crow"><span>${c.ico} ${esc(c.nombre)} (${c.q} pzas)</span><b>${M(c.t)}</b></div>`).join("")}
   ${tipos.length?`<h5>Por tipo de pedido</h5>${tipos.map(t=>`<div class="crow"><span>${esc(t.n)}</span><b>${M(sum(t.a))} · ${t.a.length}</b></div>`).join("")}`:""}
@@ -384,6 +384,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset.uact&&isAdmin()){
     try{await S.saveUserProfile(t.dataset.uact,{activo:t.checked});toast(t.checked?"Usuario activado":"Usuario desactivado")}
     catch(x){console.error(x);toast("Error al cambiar estado del usuario")}
+    return;
   }
 });
 
