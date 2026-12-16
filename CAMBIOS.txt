@@ -1,0 +1,14 @@
+NUEVO: CAMBIOS.txt
+MODIFICADO: admin.html
+MODIFICADO: css/admin.css
+MODIFICADO: css/track.css
+MODIFICADO: firestore.rules
+MODIFICADO: js/admin.js
+MODIFICADO: js/config.js
+NUEVO: js/listo.js
+MODIFICADO: js/print.js
+NUEVO: js/reparto.js
+MODIFICADO: js/store.js
+MODIFICADO: js/track.js
+MODIFICADO: js/util.js
+MODIFICADO: sw.js
